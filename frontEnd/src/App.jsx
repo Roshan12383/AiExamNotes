@@ -9,7 +9,15 @@ import Notes from "./pages/Notes"
 import Pricing from "./pages/Pricing"
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailed from "./pages/PaymentFailed";
+<<<<<<< Updated upstream
 export const serverUrl="https://aiexamnotes-idf0.onrender.com";
+=======
+export const serverUrl =
+  import.meta.env.VITE_SERVER_URL ||
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:3025"
+    : "https://aiexamnotes-idf0.onrender.com");
+>>>>>>> Stashed changes
  function App(){
 
   const dispatch=useDispatch();

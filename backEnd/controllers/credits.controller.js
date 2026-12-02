@@ -3,7 +3,12 @@ import UserModel from "../models/user.model.js";
 import dotenv from "dotenv";
 dotenv.config();
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+const getStripe = () => {
+    if (!process.env.STRIPE_SECRET_KEY) {
+        throw new Error("STRIPE_SECRET_KEY is not configured");
+    }
+    return new Stripe(process.env.STRIPE_SECRET_KEY);
+};
 
 const CREDIT_MAP = {
     100: 50,
@@ -22,6 +27,7 @@ export const createCreditsOrder = async(req, res) => {
             })
         }
 
+        const stripe = getStripe();
         const session = await stripe.checkout.sessions.create({
             mode: "payment",
             payment_method_types: ["card"],
@@ -37,7 +43,7 @@ export const createCreditsOrder = async(req, res) => {
                 },
                 quantity: 1,
             }],
-            metadata: {
+            metadata: { //metadata me jo payment ke bad bhi data available rehta h.
                 userId,
                 credits: CREDIT_MAP[amount],
             },
@@ -55,6 +61,7 @@ export const stripeWebhook = async(req, res) => {
     const sig = req.headers["stripe-signature"];
     let event;
     try {
+        const stripe = getStripe();
         event = stripe.webhooks.constructEvent(
             req.body,
             sig,

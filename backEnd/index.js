@@ -12,13 +12,32 @@ import { stripeWebhook } from "./controllers/credits.controller.js";
 dotenv.config();
 
 const app = express();
+app.set("trust proxy", 1);
 
 app.post("/api/credits/webhook",
     express.raw({ type: "application/json" }),
     stripeWebhook
 )
+const allowedOrigins = [
+    process.env.CLIENT_URL?.replace(/\/+$/, ""),
+    "https://aiexamnotesfrontend-5y6z.onrender.com",
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:5174"
+].filter(Boolean);
+
 app.use(cors({
+<<<<<<< Updated upstream
     origin: "https://aiexamnotesfrontend-5y6z.onrender.com",
+=======
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+        return callback(new Error(`Not allowed by CORS: ${origin}`));
+    },
+>>>>>>> Stashed changes
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
 }));
