@@ -47,6 +47,7 @@ function Auth() {
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(false);
     const [errorMsg, setErrorMsg] = useState("");
+    const [showRedirectFallback, setShowRedirectFallback] = useState(false);
 
     const syncUserWithBackend = useCallback(async (firebaseUser) => {
         const name =
@@ -75,6 +76,7 @@ function Auth() {
                 console.error("Google redirect auth error:", error);
                 if (isMounted) {
                     setErrorMsg(getFriendlyAuthError(error));
+                    setShowRedirectFallback(Boolean(error?.code?.startsWith("auth/")));
                 }
             })
             .finally(() => {
@@ -90,6 +92,7 @@ function Auth() {
 
     const handleGoogleRedirect = async () => {
         setErrorMsg("");
+        setShowRedirectFallback(false);
         setLoading(true);
         try {
             await signInWithRedirect(auth, provider, browserPopupRedirectResolver);
@@ -103,6 +106,7 @@ function Auth() {
     const handleGoogleAuth = async () => {
         if (loading) return;
         setErrorMsg("");
+        setShowRedirectFallback(false);
         setLoading(true);
         try {
             const response = await signInWithPopup(
@@ -121,6 +125,7 @@ function Auth() {
                 return;
             }
             setErrorMsg(getFriendlyAuthError(error));
+            setShowRedirectFallback(Boolean(error?.code?.startsWith("auth/")));
         } finally {
             setLoading(false);
         }
@@ -175,13 +180,15 @@ function Auth() {
                     {errorMsg && (
                         <div className="mt-4 max-w-xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                             <p>{errorMsg}</p>
-                            <button
-                                type="button"
-                                disabled={loading}
-                                onClick={handleGoogleRedirect}
-                                className="mt-2 font-semibold underline cursor-pointer hover:text-red-900">
-                                Popup not opening? Try Google redirect sign-in
-                            </button>
+                            {showRedirectFallback && (
+                                <button
+                                    type="button"
+                                    disabled={loading}
+                                    onClick={handleGoogleRedirect}
+                                    className="mt-2 font-semibold underline cursor-pointer hover:text-red-900">
+                                    Popup not opening? Try Google redirect sign-in
+                                </button>
+                            )}
                         </div>
                     )}
 

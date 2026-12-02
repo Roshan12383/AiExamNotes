@@ -1,5 +1,7 @@
+import mongoose from "mongoose";
 import UserModel from "../models/user.model.js";
 import { getToken } from "../utils/token.js";
+import connectDb, { getLastDbError } from "../utils/connectDb.js";
 
 const getCookieOptions = (req) => {
     const isHttps = req.secure || req.headers["x-forwarded-proto"] === "https" || process.env.NODE_ENV === "production";
@@ -14,6 +16,15 @@ const getCookieOptions = (req) => {
 
 export const googleAuth = async(req, res) => {
     try {
+        if (mongoose.connection.readyState !== 1) {
+            await connectDb();
+        }
+        if (mongoose.connection.readyState !== 1) {
+            return res.status(503).json({
+                message: `Database not connected (${getLastDbError() || "check MONGODB_URL & MongoDB Atlas Network Access 0.0.0.0/0"})`
+            });
+        }
+
         const { name, email } = req.body;
         if (!email) {
             return res.status(400).json({ message: "Email is required for Google authentication" });
@@ -27,17 +38,7 @@ export const googleAuth = async(req, res) => {
             })
         }
         let token = await getToken(user._id);
-<<<<<<< Updated upstream
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: true,
-            sameSite: "none",
-            path:"/",
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        })
-=======
         res.cookie("token", token, getCookieOptions(req));
->>>>>>> Stashed changes
 
         return res.status(200).json(user)
     } catch (error) {
